@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="LoanSaathi"/>
+<meta name="theme-color" content="#1a3c8f"/>
+<title>LoanSaathi – Smart Loan Eligibility</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:#f0f4f8;min-height:100vh;-webkit-text-size-adjust:100%}
+/* Header */
+.header{background:linear-gradient(135deg,#1a3c8f,#0d2660);color:white;padding:20px 16px 16px;padding-top:calc(20px + env(safe-area-inset-top))}
+.header-inner{max-width:640px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.logo-icon{background:#e8b84b;border-radius:10px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.logo-title{font-size:22px;font-weight:800;letter-spacing:-0.5px}
+.logo-sub{font-size:11px;opacity:.7}
+.steps{display:flex;align-items:center}
+.step-item{display:flex;align-items:center;gap:4px}
+.step-circle{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;background:rgba(255,255,255,.2);color:white;transition:all .3s}
+.step-circle.active,.step-circle.done{background:#e8b84b;color:#1a3c8f}
+.step-label{font-size:10px;color:white;opacity:.5;transition:all .3s}
+.step-label.active{opacity:1;font-weight:700}
+.step-line{flex:1;height:1px;background:rgba(255,255,255,.25);margin:0 4px;transition:background .3s}
+.step-line.done{background:#e8b84b}
+/* Container */
+.container{max-width:640px;margin:0 auto;padding:16px 14px;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+/* Cards */
+.card{background:white;border-radius:18px;padding:18px;margin-bottom:12px;box-shadow:0 2px 12px rgba(0,0,0,.07)}
+.card-title{font-size:15px;font-weight:800;color:#1a3c8f;margin-bottom:3px}
+.card-sub{font-size:12px;color:#888;margin-bottom:14px}
+.section-label{font-size:10px;font-weight:800;color:#1a3c8f;text-transform:uppercase;letter-spacing:.8px;margin:14px 0 8px;padding-bottom:4px;border-bottom:2px solid #eef2ff}
+/* Fields */
+.field{margin-bottom:12px}
+label{font-size:13px;font-weight:600;color:#333;display:block;margin-bottom:5px}
+.req{color:#e74c3c}
+.input-wrap{display:flex;align-items:center;border:1.5px solid #e0e6ef;border-radius:10px;overflow:hidden;background:#fafbfc;transition:border-color .2s}
+.input-wrap:focus-within{border-color:#1a3c8f;background:white;box-shadow:0 0 0 3px rgba(26,60,143,.08)}
+.input-wrap.error{border-color:#e74c3c;background:#fff5f5}
+.input-wrap input{flex:1;padding:11px 12px;border:none;background:transparent;font-size:16px;outline:none;font-family:inherit;-webkit-appearance:none;min-width:0}
+.input-prefix{padding:0 6px 0 12px;color:#999;font-size:14px;font-weight:600;white-space:nowrap}
+.input-suffix{padding:0 10px;color:#999;font-size:11px;font-weight:500;white-space:nowrap}
+.error-msg{color:#e74c3c;font-size:11px;margin-top:4px;font-weight:600}
+.hint{font-size:11px;color:#bbb;margin-top:3px}
+.hidden{display:none!important}
+/* Grid layouts */
+.two-col{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:480px){.two-col{grid-template-columns:1fr 1fr}}
+/* Loan type grid */
+.lt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+@media(min-width:480px){.lt-grid{grid-template-columns:repeat(4,1fr)}}
+.lt-btn{padding:10px 4px;border:1.5px solid #e0e6ef;border-radius:12px;background:#fafbfc;cursor:pointer;text-align:center;transition:all .2s;font-family:inherit;position:relative}
+.lt-btn:active{transform:scale(.96)}
+.lt-btn.selected{border-color:#1a3c8f;background:#1a3c8f;color:white}
+.lt-btn .lt-icon{font-size:22px;display:block;margin-bottom:3px}
+.lt-btn .lt-name{font-size:10px;font-weight:700}
+/* Cibil hint */
+.cibil-bar{border-radius:8px;padding:8px 12px;font-size:12px;margin-top:6px;font-weight:500}
+/* Lakh hint */
+.lakh-hint{font-size:12px;color:#1a3c8f;margin-top:4px;font-weight:700}
+/* Range */
+.range-wrap{margin-bottom:14px}
+.range-labels{display:flex;justify-content:space-between;font-size:10px;color:#bbb;margin-top:4px}
+input[type=range]{width:100%;accent-color:#1a3c8f;cursor:pointer;margin-top:6px}
+/* Estimate box */
+.est-box{background:linear-gradient(135deg,#eef2ff,#e8f0fe);border-radius:12px;padding:14px;margin-top:12px}
+.est-title{font-size:11px;font-weight:700;color:#1a3c8f;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.stat-box{background:white;border-radius:10px;padding:10px 6px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.stat-val{font-size:13px;font-weight:800}
+.stat-label{font-size:9px;color:#888;margin-top:2px}
+/* Buttons */
+.btn{width:100%;padding:14px;border-radius:14px;font-size:16px;font-weight:700;cursor:pointer;border:none;-webkit-appearance:none;transition:all .2s;font-family:inherit;letter-spacing:.2px}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(135deg,#1a3c8f,#0d2660);color:white;box-shadow:0 4px 15px rgba(26,60,143,.3)}
+.btn-outline{background:white;color:#1a3c8f;border:1.5px solid #1a3c8f!important;font-size:15px}
+.btn-row{display:flex;gap:10px}
+.btn-row .btn-outline{flex:1}
+.btn-row .btn-primary{flex:2}
+/* Summary chips */
+.sum-chips{background:#eef2ff;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:12px;color:#1a3c8f;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.edit-link{cursor:pointer;text-decoration:underline;margin-left:auto;font-weight:700;font-size:11px}
+/* Income box */
+.inc-box{background:linear-gradient(135deg,#e8f5e9,#e0f2f1);border-radius:12px;padding:14px;margin-top:12px}
+/* Loading */
+.loading-overlay{position:fixed;inset:0;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;z-index:999;backdrop-filter:blur(4px)}
+.loading-box{background:white;border-radius:20px;padding:32px 24px;text-align:center;width:260px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.spinner{width:44px;height:44px;border:4px solid #eef2ff;border-top:4px solid #1a3c8f;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* Result banner */
+.result-banner{border-radius:18px;padding:18px;margin-bottom:14px;color:white;position:relative;overflow:hidden}
+.result-banner::before{content:'';position:absolute;top:-20px;right:-20px;width:100px;height:100px;background:rgba(255,255,255,.08);border-radius:50%}
+.result-banner.ok{background:linear-gradient(135deg,#1a3c8f,#0d2660)}
+.result-banner.none{background:linear-gradient(135deg,#c0392b,#922b21)}
+.rb-title{font-size:18px;font-weight:800;position:relative}
+.rb-meta{font-size:11px;opacity:.8;margin-top:5px;position:relative;line-height:1.5}
+/* Filter tabs */
+.filter-tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:4px}
+.filter-tab{padding:6px 14px;border-radius:20px;border:1.5px solid #e0e6ef;background:white;font-size:12px;font-weight:600;color:#666;cursor:pointer;white-space:nowrap;transition:all .2s;font-family:inherit}
+.filter-tab.active{background:#1a3c8f;color:white;border-color:#1a3c8f}
+/* Bank cards */
+.bank-card{background:white;border-radius:16px;margin-bottom:10px;overflow:hidden;border:2px solid #eee;transition:all .2s}
+.bank-card.eligible{border-color:var(--bc);box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.bank-header{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
+.bank-logo{width:42px;height:42px;border-radius:10px;color:white;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;flex-shrink:0;line-height:1.2;text-align:center}
+.bank-name{font-weight:700;font-size:13px;color:#1a1a2e;line-height:1.3}
+.bank-badge{display:inline-block;font-size:9px;color:white;padding:2px 6px;border-radius:4px;font-weight:700;margin-top:3px}
+.bank-status{font-size:11px;font-weight:600;margin-top:2px}
+.bank-status.ok{color:#27ae60}
+.bank-status.no{color:#c0392b}
+.chevron{font-size:14px;color:#ccc;margin-left:auto;flex-shrink:0;transition:transform .3s}
+.chevron.open{transform:rotate(180deg)}
+.bank-body{border-top:1px solid #f5f5f5;padding:16px}
+/* Detail grid */
+.detail-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+@media(min-width:400px){.detail-grid{grid-template-columns:repeat(4,1fr)}}
+.detail-box{background:#f8faff;border-radius:10px;padding:10px 6px;text-align:center}
+.detail-val{font-size:14px;font-weight:800}
+.detail-label{font-size:9px;color:#888;margin-top:2px}
+.fee-bar{background:#fffbeb;border:1px solid #fef3c7;border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:11px;line-height:1.7}
+.section-h{font-size:11px;font-weight:700;color:#1a3c8f;margin:10px 0 5px}
+.feature-item{font-size:11px;color:#555;margin-bottom:3px}
+.tags{margin-top:4px}
+.tag{background:#eef2ff;color:#1a3c8f;border-radius:6px;padding:3px 7px;font-size:10px;font-weight:500;display:inline-block;margin:2px}
+.warn-item{font-size:11px;color:#d97706;margin-bottom:3px;background:#fffbeb;padding:4px 8px;border-radius:6px}
+.issues-title{font-size:13px;font-weight:700;color:#c0392b;margin-bottom:6px}
+.issue-item{font-size:11px;color:#666;margin-bottom:4px;display:flex;gap:6px}
+.tip-box{margin-top:10px;background:#fffbeb;border-left:3px solid #f59e0b;border-radius:0 8px 8px 0;padding:8px 12px;font-size:11px;line-height:1.6}
+.elig-amt{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:12px;color:#065f46;font-weight:600}
+/* EMI Chart */
+.chart-wrap{margin-top:12px}
+.chart-title{font-size:11px;font-weight:700;color:#1a3c8f;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
+.chart-bar-wrap{margin-bottom:6px}
+.chart-label{display:flex;justify-content:space-between;font-size:10px;color:#666;margin-bottom:3px;font-weight:600}
+.chart-track{background:#f0f4f8;border-radius:4px;height:8px;overflow:hidden}
+.chart-fill-emi{background:linear-gradient(90deg,#1a3c8f,#2e5fd4);border-radius:4px;height:100%;transition:width .8s ease}
+.chart-fill-int{background:linear-gradient(90deg,#e74c3c,#c0392b);border-radius:4px;height:100%;transition:width .8s ease}
+/* Share section */
+.share-section{background:white;border-radius:16px;padding:16px;margin-top:10px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.share-title{font-size:13px;font-weight:700;color:#333;margin-bottom:12px;text-align:center}
+.share-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.share-btn{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px;border-radius:12px;border:none;cursor:pointer;font-family:inherit;transition:all .2s;font-size:10px;font-weight:700}
+.share-btn:active{transform:scale(.93)}
+.share-icon{font-size:24px;display:block}
+/* API status */
+.api-msg{font-size:11px;padding:8px 12px;border-radius:8px;margin-bottom:10px;text-align:center;line-height:1.5}
+.api-msg.err{background:#fff5f5;color:#c0392b;border:1px solid #fecaca}
+/* Disclaimer */
+.disclaimer{text-align:center;font-size:10px;color:#bbb;margin-top:12px;line-height:1.6;padding:0 8px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">🏦</div>
+      <div>
+        <div class="logo-title">LoanSaathi</div>
+        <div class="logo-sub">Smart Loan Eligibility · 20+ Banks, NBFCs & Microfinance</div>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step-item"><div class="step-circle active" id="sc0">1</div><span class="step-label active" id="sl0">Profile</span></div>
+      <div class="step-line" id="sline0"></div>
+      <div class="step-item"><div class="step-circle" id="sc1">2</div><span class="step-label" id="sl1">Finances</span></div>
+      <div class="step-line" id="sline1"></div>
+      <div class="step-item"><div class="step-circle" id="sc2">3</div><span class="step-label" id="sl2">Loan</span></div>
+      <div class="step-line" id="sline2"></div>
+      <div class="step-item"><div class="step-circle" id="sc3">4</div><span class="step-label" id="sl3">Results</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="api-msg err hidden" id="apiMsg"></div>
+
+  <!-- STEP 0: Personal Profile -->
+  <div id="step0">
+    <div class="card">
+      <div class="card-title">👤 Personal Profile</div>
+      <div class="card-sub">All fields marked <span style="color:#e74c3c">*</span> are mandatory</div>
+      <div class="field">
+        <label>Age <span class="req">*</span></label>
+        <div class="input-wrap" id="wrap-age">
+          <input type="tel" inputmode="numeric" pattern="[0-9]*" id="f-age" placeholder="e.g. 34" oninput="numOnly(this,'age')">
+          <span class="input-suffix">years</span>
+        </div>
+        <div class="error-msg hidden" id="err-age"></div>
+        <div class="hint">Min 18, Max 75 years</div>
+      </div>
+      <div class="field">
+        <label>CIBIL / Credit Score <span class="req">*</span></label>
+        <div class="input-wrap" id="wrap-cibil">
+          <input type="tel" inputmode="numeric" pattern="[0-9]*" id="f-cibil" placeholder="300 – 900" oninput="numOnly(this,'cibil');cibilHint()">
+          <span class="input-suffix">score</span>
+        </div>
+        <div class="error-msg hidden" id="err-cibil"></div>
+        <div class="hint">Check on CIBIL, Experian or any credit app</div>
+      </div>
+      <div class="cibil-bar hidden" id="cibil-hint"></div>
+      <div class="two-col" style="margin-top:4px">
+        <div class="field">
+          <label>Dependents</label>
+          <div class="input-wrap">
+            <input type="tel" inputmode="numeric" pattern="[0-9]*" id="f-dependents" placeholder="0" oninput="numOnly(this,'dependents')">
+            <span class="input-suffix">persons</span>
+          </div>
+          <div class="hint">Spouse, kids, parents</div>
+        </div>
+        <div class="field">
+          <label>Credit Cards</label>
+          <div class="input-wrap">
+            <input type="tel" inputmode="numeric" pattern="[0-9]*" id="f-creditCards" placeholder="0" oninput="numOnly(this,'creditCards')">
+            <span class="input-suffix">active</span>
+          </div>
+          <div class="hint">Active credit cards</div>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="goStep(1)">Next — Financial Details →</button>
+  </div>
+
+  <!-- STEP 1: Financial Details -->
+  <div id="step1" class="hidden">
+    <div class="sum-chips" id="summary1"></div>
+    <div class="card">
+      <div class="card-title">💰 Financial Details</div>
+      <div class="card-sub">Helps calculate your actual borrowing capacity</div>
+      <div class="section-label">Income</div>
+      <div class="field">
+        <label>Monthly Salary (Net Take-Home) <span class="req">*</span></label>
+        <div class="input-wrap" id="wrap-monthlyIncome">
+          <span class="input-prefix">₹</span>
+          <input type="tel" inputmode="numeric" pattern="[0-9]*" id="f-monthlyIncome" placeholder="e.g. 80000" oninput="numOnly(this,'monthlyIncome');updateIncBox()">
+          <span class="input-suffix">/month</span>
+        </div>
+        <div class="error-msg hidden" id="err-monthlyIncome"></div>
+      </div>
+      <div class="two-col">
+        <div class="field">
+          <label>Other / Rental Income</label>
+          <div class="input-wrap">
+            <span class="input-prefix">₹</span>
+            <input type="tel" inputmode="numeric" pattern="[0-9]*" id="f-otherIncome" placeholder="0" oninput="numOnly(this,'otherIncome');updateIncBox()">
+            <span class="input-suffix">/mo</span>
+          </div>
+          <div class="hint">Rent, freelance, etc.</div>
+        </div>
+        <div class="field">
+          <label>Annual Bonus</label>
+          <div class="input-wrap">
+            <span class="input-prefix">₹</span>
+            <input type="tel" inputmode="numeric" pattern="[0-9]*" id="f-bonuses" placeholder="0" oninput="numOnly(this,'bonuses');updateIncBox()">
+            <span class="input-suffix">/year</span>
+          </div>
+          <div class="hint">Yearly incentive</div>
+        </div>
+      </div>
+      <div class="section-label">Existing Obligations</div>
+      <div class="two-col">
+        <div class="field">
+          <label>Existing EMIs <span class="req">*</span></label>
+          <div class="input-wrap" id="wrap-existingEMI">
+            <span class="input-prefix">₹</span>
+            <input type="tel" inputmode="numeric" pattern="[0-9]*" id="f-existingEMI" placeholder="0 if none" oninput="numOnly(this,'existingEMI');updateIncBox()">
+            <span class="input-suffix">/mo</span>
+          </div>
+          <div class="error-msg hidden" id="err-existingEMI"></div>
+          <div class="hint">All current loan EMIs</div>
+        </div>
+        <div class="field">
+          <label>Monthly Living Expenses</label>
+          <div class="input-wrap">
+            <span class="input-prefix">₹</span>
+            <input type="tel" inputmode="numeric" pattern="[0-9]*" id="f-livingExpenses" placeholder="0" oninput="numOnly(this,'livingExpenses');updateIncBox()">
+            <span class="input-suffix">/mo</span>
+          </div>
+          <div class="hint">Rent, groceries, bills</div>
+        </div>
+      </div>
+      <div class="inc-box hidden" id="incBox">
+        <div class="est-title">💡 Your Borrowing Capacity Estimate</div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-val" id="inc-total" style="color:#1a3c8f"></div><div class="stat-label">Total Monthly</div></div>
+          <div class="stat-box"><div class="stat-val" id="inc-avail" style="color:#27ae60"></div><div class="stat-label">Available EMI</div></div>
+          <div class="stat-box"><div class="stat-val" id="inc-cap" style="color:#7c3aed"></div><div class="stat-label">~Loan Capacity</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="goStep(0)">← Back</button>
+      <button class="btn btn-primary" onclick="goStep(2)">Next — Loan Details →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: Loan Details -->
+  <div id="step2" class="hidden">
+    <div class="sum-chips" id="summary2"></div>
+    <div class="card">
+      <div class="card-title">🏦 Loan Requirements</div>
+      <div class="card-sub">Select loan type and enter your requirements</div>
+      <div class="section-label">Loan Type <span class="req">*</span></div>
+      <div class="lt-grid">
+        <button class="lt-btn selected" onclick="selLT('personal',this)"><span class="lt-icon">💼</span><span class="lt-name">Personal</span></button>
+        <button class="lt-btn" onclick="selLT('home',this)"><span class="lt-icon">🏠</span><span class="lt-name">Home</span></button>
+        <button class="lt-btn" onclick="selLT('car',this)"><span class="lt-icon">🚗</span><span class="lt-name">Car / Auto</span></button>
+        <button class="lt-btn" onclick="selLT('business',this)"><span class="lt-icon">🏭</span><span class="lt-name">Business</span></button>
+        <button class="lt-btn" onclick="selLT('gold',this)"><span class="lt-icon">🥇</span><span class="lt-name">Gold</span></button>
+        <button class="lt-btn" onclick="selLT('education',this)"><span class="lt-icon">🎓</span><span class="lt-name">Education</span></button>
+        <button class="lt-btn" onclick="selLT('microfinance',this)"><span class="lt-icon">🤝</span><span class="lt-name">Microfinance</span></button>
+        <button class="lt-btn" onclick="selLT('lap',this)"><span class="lt-icon">🏗️</span><span class="lt-name">Loan vs Prop</span></button>
+        <button class="lt-btn" onclick="selLT('two_wheeler',this)"><span class="lt-icon">🏍️</span><span class="lt-name">Two Wheeler</span></button>
+        <button class="lt-btn" onclick="selLT('consumer',this)"><span class="lt-icon">📱</span><span class="lt-name">Consumer</span></button>
+        <button class="lt-btn" onclick="selLT('medical',this)"><span class="lt-icon">🏥</span><span class="lt-name">Medical</span></button>
+        <button class="lt-btn" onclick="selLT('travel',this)"><span class="lt-icon">✈️</span><span class="lt-name">Travel</span></button>
+      </div>
+      <div class="field" style="margin-top:14px">
+        <label>Loan Amount Required <span class="req">*</span></label>
+        <div class="input-wrap" id="wrap-loanAmount">
+          <span class="input-prefix">₹</span>
+          <input type="tel" inputmode="numeric" pattern="[0-9]*" id="f-loanAmount" placeholder="e.g. 1000000" oninput="numOnly(this,'loanAmount');updateLakh();updateEst()">
+        </div>
+        <div class="error-msg hidden" id="err-loanAmount"></div>
+        <div class="lakh-hint hidden" id="lakh-hint"></div>
+      </div>
+      <div class="range-wrap">
+        <label>Tenure <span class="req">*</span> — <span id="tenureLabel" style="color:#1a3c8f;font-weight:800">36 months (3.0 yrs)</span></label>
+        <input type="range" id="tenureRange" min="6" max="84" step="6" value="36" oninput="updateTenure(this.value)">
+        <div class="range-labels"><span id="tMin">6 mo</span><span id="tMax">84 mo</span></div>
+      </div>
+      <div class="est-box hidden" id="estBox">
+        <div class="est-title">Quick Estimate at ~11% p.a.</div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-val" id="est-emi" style="color:#1a3c8f"></div><div class="stat-label">Monthly EMI</div></div>
+          <div class="stat-box"><div class="stat-val" id="est-int" style="color:#e74c3c"></div><div class="stat-label">Total Interest</div></div>
+          <div class="stat-box"><div class="stat-val" id="est-tot" style="color:#27ae60"></div><div class="stat-label">Total Payable</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="goStep(1)">← Back</button>
+      <button class="btn btn-primary" onclick="checkElig()">Check Eligibility 🔍</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: Results -->
+  <div id="step3" class="hidden">
+    <div class="result-banner" id="resBanner">
+      <div class="rb-title" id="bannerTitle"></div>
+      <div class="rb-meta" id="bannerMeta"></div>
+    </div>
+    <!-- Filter tabs -->
+    <div class="filter-tabs" id="filterTabs">
+      <button class="filter-tab active" onclick="filterResults('all',this)">All</button>
+      <button class="filter-tab" onclick="filterResults('eligible',this)">✅ Eligible</button>
+      <button class="filter-tab" onclick="filterResults('bank',this)">Banks</button>
+      <button class="filter-tab" onclick="filterResults('nbfc',this)">NBFCs</button>
+      <button class="filter-tab" onclick="filterResults('small_finance_bank',this)">SFB</button>
+    </div>
+    <div id="bankResults"></div>
+    <!-- EMI Comparison Chart -->
+    <div class="card hidden" id="chartCard">
+      <div class="card-title">📊 EMI Comparison Chart</div>
+      <div class="card-sub">Top eligible banks comparison</div>
+      <div class="chart-wrap" id="chartWrap"></div>
+    </div>
+    <!-- Share Section -->
+    <div class="share-section">
+      <div class="share-title">📤 Share Your Results</div>
+      <div class="share-grid">
+        <button class="share-btn" style="background:#25d366;color:white" onclick="shareWA()">
+          <span class="share-icon">💬</span>WhatsApp
+        </button>
+        <button class="share-btn" style="background:#007aff;color:white" onclick="shareIM()">
+          <span class="share-icon">💬</span>iMessage
+        </button>
+        <button class="share-btn" style="background:#ea4335;color:white" onclick="shareGmail()">
+          <span class="share-icon">📧</span>Gmail
+        </button>
+        <button class="share-btn" style="background:#1a1a2e;color:white" onclick="shareCopy()">
+          <span class="share-icon">📋</span>Copy
+        </button>
+      </div>
+    </div>
+    <button class="btn btn-outline" style="width:100%;margin-top:10px" onclick="restart()">← Start Over</button>
+    <div class="disclaimer">⚠️ Rates are indicative & updated periodically from public sources.<br>Final approval subject to bank's internal policies. Data as of Q1 2026.<br>This is not financial advice. Please verify with respective institutions.</div>
+  </div>
+</div>
+
+<!-- Loading -->
+<div class="loading-overlay hidden" id="loadingOv">
+  <div class="loading-box">
+    <div class="spinner"></div>
+    <div style="font-weight:800;color:#1a3c8f;font-size:15px;margin-bottom:6px">Checking Eligibility</div>
+    <div style="font-size:12px;color:#888;line-height:1.5">Comparing across 20+ banks,<br>NBFCs & microfinance institutions...</div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════
+// BANK DATABASE — 20+ Institutions
+// ════════════════════════════════════════
+var BANKS = [
+  // ── PUBLIC SECTOR BANKS ──
+  {id:'sbi',name:'State Bank of India',short:'SBI',type:'bank',subtype:'Public',color:'#1a3c8f',
+   personal:{minR:11.15,maxR:15.30,maxAmt:2000000,minAmt:25000,minT:6,maxT:72,fee:'1% + GST (min ₹1,000)',prepay:'3% on outstanding',minInc:15000,minAge:21,maxAge:58,minCibil:700,dr:0.50,docs:['Aadhaar','PAN','3 months salary slip','6 months bank statement','Form 16','Employee ID'],feat:['No collateral','2-3 day disbursal','Online apply available']},
+   home:{minR:8.50,maxR:10.25,maxAmt:75000000,minAmt:500000,minT:60,maxT:360,fee:'0.35% (min ₹2,000)',prepay:'Nil for floating rate',minInc:25000,minAge:18,maxAge:70,minCibil:700,dr:0.55,docs:['Aadhaar','PAN','Income proof','Property documents','6M bank statement'],feat:['Lowest home loan rates','Up to 30 year tenure','0.05% extra for women']},
+   car:{minR:8.75,maxR:10.90,maxAmt:5000000,minAmt:100000,minT:12,maxT:84,fee:'0.51% (min ₹1,000)',prepay:'Nil',minInc:20000,minAge:21,maxAge:65,minCibil:700,dr:0.50,docs:['Aadhaar','PAN','Income proof','Vehicle invoice'],feat:['Up to 90% financing','7 year tenure','No prepayment charges']},
+   business:{minR:11.20,maxR:16.30,maxAmt:5000000,minAmt:100000,minT:12,maxT:60,fee:'1-2% + GST',prepay:'2% on outstanding',minInc:200000,minAge:25,maxAge:65,minCibil:700,dr:0.55,docs:['Aadhaar','PAN','ITR 2 years','Business proof','12M bank statement'],feat:['MSME eligible','Collateral free up to ₹10L','Quick approval']},
+   gold:{minR:7.50,maxR:11.00,maxAmt:5000000,minAmt:5000,minT:3,maxT:36,fee:'0.50%',prepay:'Nil',minInc:0,minAge:18,maxAge:70,minCibil:0,dr:0.90,docs:['Aadhaar','PAN','Gold jewellery'],feat:['No income proof','Instant disbursal','No CIBIL check']},
+   education:{minR:8.15,maxR:11.15,maxAmt:2000000,minAmt:50000,minT:12,maxT:180,fee:'Nil',prepay:'Nil',minInc:0,minAge:16,maxAge:35,minCibil:0,dr:0.80,docs:['Aadhaar','PAN','Admission letter','Fee structure','Co-borrower income proof'],feat:['15 year repayment','Moratorium during study','No collateral up to ₹7.5L']},
+   lap:{minR:9.50,maxR:12.50,maxAmt:50000000,minAmt:1000000,minT:60,maxT:180,fee:'1% + GST',prepay:'2% on outstanding',minInc:30000,minAge:21,maxAge:65,minCibil:700,dr:0.60,docs:['Aadhaar','PAN','Property docs','Income proof','6M bank statement'],feat:['High loan amount','Flexible usage','Long tenure']},
+  },
+  // ── HDFC BANK ──
+  {id:'hdfc',name:'HDFC Bank',short:'HDFC',type:'bank',subtype:'Private',color:'#004c8f',
+   personal:{minR:10.50,maxR:24.00,maxAmt:4000000,minAmt:50000,minT:12,maxT:60,fee:'Up to 2.5% + GST (min ₹999)',prepay:'2-4% on tenure',minInc:25000,minAge:21,maxAge:60,minCibil:720,dr:0.55,docs:['Aadhaar','PAN','3M salary slip','3M bank statement'],feat:['Pre-approved for existing customers','4 hour disbursal','Flexi EMI']},
+   home:{minR:8.70,maxR:9.95,maxAmt:100000000,minAmt:300000,minT:60,maxT:360,fee:'Up to 0.5% + GST',prepay:'Nil floating, 2% fixed',minInc:30000,minAge:18,maxAge:65,minCibil:720,dr:0.55,docs:['Aadhaar','PAN','Income proof','Property docs','Bank statement'],feat:['Highest loan amount','Step-up EMI','Online application']},
+   car:{minR:8.90,maxR:11.50,maxAmt:10000000,minAmt:100000,minT:12,maxT:84,fee:'Up to ₹5,000 + GST',prepay:'6% yr1, 5% yr2, nil after',minInc:25000,minAge:21,maxAge:60,minCibil:720,dr:0.50,docs:['Aadhaar','PAN','Income proof','Vehicle quote'],feat:['Up to 100% on-road','Doorstep service','Quick approval']},
+   business:{minR:10.75,maxR:22.50,maxAmt:5000000,minAmt:50000,minT:12,maxT:48,fee:'Up to 2.5% + GST',prepay:'4% if closed within 6M',minInc:150000,minAge:21,maxAge:65,minCibil:700,dr:0.60,docs:['Aadhaar','PAN','ITR 2 years','Business proof','Bank statement'],feat:['No collateral up to ₹40L','Overdraft facility','Flexi loan']},
+   gold:{minR:9.00,maxR:17.00,maxAmt:2500000,minAmt:25000,minT:3,maxT:24,fee:'1% + GST',prepay:'Nil',minInc:0,minAge:18,maxAge:70,minCibil:0,dr:0.90,docs:['Aadhaar','PAN','Gold jewellery'],feat:['Quick processing','Transparent valuation','Online renewal']},
+   education:{minR:9.00,maxR:13.50,maxAmt:2000000,minAmt:50000,minT:12,maxT:120,fee:'Up to 1%',prepay:'Nil',minInc:0,minAge:16,maxAge:35,minCibil:0,dr:0.80,docs:['Aadhaar','PAN','Admission proof','Co-borrower docs'],feat:['Wide college coverage','Moratorium option','Quick approval']},
+   two_wheeler:{minR:14.50,maxR:20.00,maxAmt:500000,minAmt:10000,minT:12,maxT:48,fee:'Up to ₹2,500',prepay:'Nil after 12 months',minInc:15000,minAge:21,maxAge:60,minCibil:700,dr:0.50,docs:['Aadhaar','PAN','Income proof','Vehicle quote'],feat:['Quick approval','Low down payment','Digital process']},
+   consumer:{minR:13.00,maxR:24.00,maxAmt:500000,minAmt:10000,minT:6,maxT:48,fee:'Up to 2.5%',prepay:'Nil after 12 months',minInc:20000,minAge:21,maxAge:60,minCibil:700,dr:0.50,docs:['Aadhaar','PAN','Bank statement'],feat:['Instant approval','Zero cost EMI offers','Wide merchant network']},
+  },
+  // ── ICICI BANK ──
+  {id:'icici',name:'ICICI Bank',short:'ICICI',type:'bank',subtype:'Private',color:'#b02a2a',
+   personal:{minR:10.80,maxR:19.00,maxAmt:5000000,minAmt:50000,minT:12,maxT:72,fee:'Up to 2.25% + GST',prepay:'5% yr1, 3% after',minInc:30000,minAge:23,maxAge:58,minCibil:720,dr:0.50,docs:['Aadhaar','PAN','3M salary slip','6M bank statement','Form 16'],feat:['Instant approval','Balance transfer','Top-up loan']},
+   home:{minR:8.75,maxR:10.05,maxAmt:50000000,minAmt:500000,minT:60,maxT:360,fee:'0.5% + GST',prepay:'Nil for floating',minInc:35000,minAge:21,maxAge:65,minCibil:720,dr:0.55,docs:['Aadhaar','PAN','Income proof','Property docs'],feat:['Express home loan','Digital process','Top-up available']},
+   car:{minR:9.00,maxR:12.00,maxAmt:7500000,minAmt:100000,minT:12,maxT:84,fee:'Up to ₹5,000',prepay:'5% on outstanding',minInc:25000,minAge:21,maxAge:58,minCibil:720,dr:0.50,docs:['Aadhaar','PAN','Income proof','Vehicle invoice'],feat:['Instant approval','Used cars also','Zero down payment offers']},
+   business:{minR:11.00,maxR:19.00,maxAmt:5000000,minAmt:100000,minT:12,maxT:60,fee:'2% + GST',prepay:'Nil after 12 months',minInc:200000,minAge:25,maxAge:65,minCibil:720,dr:0.55,docs:['Aadhaar','PAN','ITR 3 years','Business vintage 3 years','Bank statement'],feat:['Collateral free','Overdraft facility','Working capital loans']},
+   gold:{minR:10.00,maxR:16.00,maxAmt:1500000,minAmt:10000,minT:6,maxT:12,fee:'1% + GST',prepay:'Nil',minInc:0,minAge:18,maxAge:70,minCibil:0,dr:0.90,docs:['Aadhaar','Gold jewellery'],feat:['Quick disbursal','Transparent process','Online account access']},
+   education:{minR:9.50,maxR:13.00,maxAmt:2000000,minAmt:50000,minT:12,maxT:120,fee:'Nil',prepay:'Nil',minInc:0,minAge:16,maxAge:35,minCibil:0,dr:0.80,docs:['Aadhaar','PAN','Admission letter','Co-borrower docs'],feat:['Wide coverage','Quick sanction','Moratorium option']},
+   lap:{minR:9.75,maxR:12.00,maxAmt:30000000,minAmt:1000000,minT:60,maxT:180,fee:'1% + GST',prepay:'Nil after 12M',minInc:35000,minAge:23,maxAge:65,minCibil:720,dr:0.60,docs:['Aadhaar','PAN','Property docs','Income proof'],feat:['High LTV','Flexible usage','Digital process']},
+  },
+  // ── AXIS BANK ──
+  {id:'axis',name:'Axis Bank',short:'AXIS',type:'bank',subtype:'Private',color:'#5a0a0a',
+   personal:{minR:11.25,maxR:22.00,maxAmt:4000000,minAmt:50000,minT:12,maxT:60,fee:'1.5-2% + GST',prepay:'Nil after 12 EMIs',minInc:15000,minAge:21,maxAge:60,minCibil:700,dr:0.55,docs:['Aadhaar','PAN','2M salary slip','3M bank statement'],feat:['Zero prepayment after 12 EMIs','Doorstep pickup','Same day approval']},
+   home:{minR:8.75,maxR:10.30,maxAmt:50000000,minAmt:300000,minT:60,maxT:360,fee:'1% + GST',prepay:'Nil floating, 2% fixed',minInc:25000,minAge:21,maxAge:65,minCibil:700,dr:0.55,docs:['Aadhaar','PAN','Income proof','Property docs','Bank statement'],feat:['Quick sanction','Digital journey','Balance transfer']},
+   car:{minR:8.70,maxR:11.25,maxAmt:5000000,minAmt:100000,minT:12,maxT:84,fee:'Up to ₹3,500',prepay:'Nil after 12 months',minInc:20000,minAge:21,maxAge:65,minCibil:700,dr:0.50,docs:['Aadhaar','PAN','Income proof','Vehicle invoice'],feat:['Up to 95% financing','7 year tenure','Quick disbursal']},
+   business:{minR:11.50,maxR:20.00,maxAmt:5000000,minAmt:50000,minT:12,maxT:60,fee:'2% + GST',prepay:'2% on outstanding',minInc:150000,minAge:21,maxAge:65,minCibil:700,dr:0.55,docs:['Aadhaar','PAN','ITR 2 years','Business proof','Bank statement'],feat:['MSME loans','No collateral option','Flexible tenure']},
+   gold:{minR:8.50,maxR:14.50,maxAmt:2500000,minAmt:25001,minT:3,maxT:36,fee:'0.50% + GST',prepay:'Nil',minInc:0,minAge:18,maxAge:70,minCibil:0,dr:0.90,docs:['Aadhaar','Gold jewellery'],feat:['Competitive rates','Quick processing','Online renewal']},
+   two_wheeler:{minR:15.00,maxR:21.00,maxAmt:300000,minAmt:10000,minT:12,maxT:48,fee:'Up to ₹2,000',prepay:'Nil after 6 months',minInc:12000,minAge:21,maxAge:60,minCibil:680,dr:0.50,docs:['Aadhaar','PAN','Income proof'],feat:['Low down payment','Quick approval','Pan-India network']},
+  },
+  // ── KOTAK MAHINDRA ──
+  {id:'kotak',name:'Kotak Mahindra Bank',short:'KOTAK',type:'bank',subtype:'Private',color:'#c0392b',
+   personal:{minR:10.99,maxR:24.00,maxAmt:4000000,minAmt:50000,minT:12,maxT:60,fee:'Up to 3% + GST',prepay:'Nil after 12 months',minInc:20000,minAge:21,maxAge:58,minCibil:700,dr:0.50,docs:['Aadhaar','PAN','3M salary slip','3M bank statement'],feat:['100% digital','No physical docs','Quick approval']},
+   home:{minR:8.70,maxR:9.90,maxAmt:50000000,minAmt:500000,minT:60,maxT:360,fee:'0.5% + GST',prepay:'Nil floating',minInc:30000,minAge:18,maxAge:65,minCibil:720,dr:0.55,docs:['Aadhaar','PAN','Income proof','Property docs'],feat:['Digital process','Quick sanction','Balance transfer']},
+   car:{minR:8.99,maxR:14.00,maxAmt:5000000,minAmt:100000,minT:12,maxT:84,fee:'Up to ₹5,000',prepay:'Nil after 6 months',minInc:20000,minAge:21,maxAge:58,minCibil:700,dr:0.50,docs:['Aadhaar','PAN','Income proof','Vehicle invoice'],feat:['Digital process','Quick approval','Used cars also']},
+   business:{minR:12.00,maxR:22.00,maxAmt:7500000,minAmt:100000,minT:12,maxT:60,fee:'2-3% + GST',prepay:'4% within 1 year, nil after',minInc:200000,minAge:25,maxAge:65,minCibil:700,dr:0.55,docs:['Aadhaar','PAN','ITR 2 years','Business proof','Bank statement'],feat:['Working capital','Term loans','Overdraft facility']},
+  },
+  // ── PUNJAB NATIONAL BANK ──
+  {id:'pnb',name:'Punjab National Bank',short:'PNB',type:'bank',subtype:'Public',color:'#7b1fa2',
+   personal:{minR:10.40,maxR:14.45,maxAmt:2000000,minAmt:25000,minT:12,maxT:60,fee:'1% + GST',prepay:'Nil',minInc:15000,minAge:21,maxAge:58,minCibil:700,dr:0.50,docs:['Aadhaar','PAN','Salary slip','Bank statement','Form 16'],feat:['Competitive rates','No prepayment charges','Online apply']},
+   home:{minR:8.45,maxR:10.25,maxAmt:30000000,minAmt:300000,minT:60,maxT:360,fee:'0.35% (max ₹15,000)',prepay:'Nil',minInc:20000,minAge:18,maxAge:70,minCibil:700,dr:0.55,docs:['Aadhaar','PAN','Income proof','Property docs'],feat:['Low processing fee','Long tenure','Women concession']},
+   gold:{minR:7.00,maxR:10.50,maxAmt:2500000,minAmt:5000,minT:3,maxT:36,fee:'0.70%',prepay:'Nil',minInc:0,minAge:18,maxAge:70,minCibil:0,dr:0.90,docs:['Aadhaar','Gold jewellery'],feat:['Lowest gold loan rates','Quick disbursal','No income proof']},
+   education:{minR:8.00,maxR:11.15,maxAmt:2000000,minAmt:50000,minT:12,maxT:180,fee:'Nil',prepay:'Nil',minInc:0,minAge:16,maxAge:35,minCibil:0,dr:0.80,docs:['Aadhaar','Admission letter','Co-borrower docs'],feat:['No processing fee','Long repayment','Government schemes eligible']},
+  },
+  // ── BANK OF BARODA ──
+  {id:'bob',name:'Bank of Baroda',short:'BOB',type:'bank',subtype:'Public',color:'#e65100',
+   personal:{minR:10.90,maxR:14.85,maxAmt:2000000,minAmt:25000,minT:12,maxT:60,fee:'2% + GST (min ₹1,000)',prepay:'Nil',minInc:15000,minAge:21,maxAge:58,minCibil:700,dr:0.50,docs:['Aadhaar','PAN','Salary slip','Bank statement'],feat:['Competitive rates','No foreclosure charges','Wide network']},
+   home:{minR:8.40,maxR:10.60,maxAmt:20000000,minAmt:200000,minT:60,maxT:360,fee:'Up to 0.50%',prepay:'Nil',minInc:20000,minAge:18,maxAge:70,minCibil:700,dr:0.55,docs:['Aadhaar','PAN','Income proof','Property docs'],feat:['Competitive rates','Women concession','Pan-India network']},
+   gold:{minR:8.45,maxR:11.50,maxAmt:5000000,minAmt:10000,minT:3,maxT:36,fee:'0.50%',prepay:'Nil',minInc:0,minAge:18,maxAge:70,minCibil:0,dr:0.90,docs:['Aadhaar','Gold jewellery'],feat:['Quick disbursal','No income needed','Online renewal']},
+  },
+  // ── CANARA BANK ──
+  {id:'canara',name:'Canara Bank',short:'CANARA',type:'bank',subtype:'Public',color:'#1b5e20',
+   personal:{minR:10.95,maxR:13.90,maxAmt:3000000,minAmt:10000,minT:12,maxT:60,fee:'0.50% + GST',prepay:'Nil',minInc:12000,minAge:21,maxAge:60,minCibil:650,dr:0.50,docs:['Aadhaar','PAN','Salary slip','Bank statement'],feat:['Low processing fee','No prepayment','Govt employees preferred']},
+   home:{minR:8.40,maxR:10.75,maxAmt:30000000,minAmt:200000,minT:60,maxT:360,fee:'0.50%',prepay:'Nil',minInc:20000,minAge:21,maxAge:70,minCibil:650,dr:0.55,docs:['Aadhaar','PAN','Income proof','Property docs'],feat:['Competitive rates','Low processing fee','Pan-India']},
+   education:{minR:7.90,maxR:10.50,maxAmt:1000000,minAmt:50000,minT:12,maxT:180,fee:'Nil',prepay:'Nil',minInc:0,minAge:16,maxAge:35,minCibil:0,dr:0.80,docs:['Aadhaar','Admission letter','Co-borrower docs'],feat:['Vidyasagar scheme','No processing fee','Long repayment']},
+  },
+  // ── IDFC FIRST BANK ──
+  {id:'idfc',name:'IDFC First Bank',short:'IDFC',type:'bank',subtype:'Private',color:'#0277bd',
+   personal:{minR:10.75,maxR:36.00,maxAmt:4000000,minAmt:20000,minT:6,maxT:60,fee:'Up to 3.5% + GST',prepay:'Nil',minInc:20000,minAge:21,maxAge:58,minCibil:700,dr:0.55,docs:['Aadhaar','PAN','Salary slip','Bank statement'],feat:['No prepayment charges','Instant approval','100% digital']},
+   home:{minR:8.85,maxR:10.50,maxAmt:20000000,minAmt:500000,minT:60,maxT:360,fee:'0.5% + GST',prepay:'Nil',minInc:25000,minAge:21,maxAge:65,minCibil:700,dr:0.55,docs:['Aadhaar','PAN','Income proof','Property docs'],feat:['Quick sanction','Digital journey','Competitive rates']},
+   two_wheeler:{minR:12.00,maxR:22.00,maxAmt:200000,minAmt:10000,minT:12,maxT:36,fee:'Up to ₹2,000',prepay:'Nil',minInc:10000,minAge:21,maxAge:58,minCibil:650,dr:0.50,docs:['Aadhaar','PAN','Income proof'],feat:['Low income eligible','Quick approval','Digital process']},
+  },
+  // ── YES BANK ──
+  {id:'yes',name:'Yes Bank',short:'YES',type:'bank',subtype:'Private',color:'#00695c',
+   personal:{minR:10.99,maxR:20.00,maxAmt:4000000,minAmt:100000,minT:12,maxT:60,fee:'Up to 2% + GST',prepay:'Nil after 12 months',minInc:25000,minAge:21,maxAge:60,minCibil:700,dr:0.50,docs:['Aadhaar','PAN','3M salary slip','3M bank statement'],feat:['Quick processing','Digital apply','Competitive rates']},
+   home:{minR:9.00,maxR:10.75,maxAmt:20000000,minAmt:500000,minT:60,maxT:360,fee:'Up to 1%',prepay:'Nil',minInc:30000,minAge:21,maxAge:65,minCibil:700,dr:0.55,docs:['Aadhaar','PAN','Income proof','Property docs'],feat:['Flexible repayment','Quick sanction','Balance transfer']},
+  },
+  // ── NBFCs ──
+  {id:'bajaj',name:'Bajaj Finserv',short:'BAJAJ',type:'nbfc',subtype:'NBFC',color:'#ff6b00',
+   personal:{minR:11.00,maxR:35.00,maxAmt:4000000,minAmt:20000,minT:1,maxT:96,fee:'Up to 3.93% + GST',prepay:'4% on outstanding',minInc:22000,minAge:21,maxAge:60,minCibil:685,dr:0.55,docs:['Aadhaar','PAN','Salary slip','Bank statement'],feat:['Instant approval','Flexi loan','Part prepayment allowed']},
+   business:{minR:14.00,maxR:30.00,maxAmt:5000000,minAmt:100000,minT:12,maxT:84,fee:'Up to 3% + GST',prepay:'4% on outstanding',minInc:150000,minAge:24,maxAge:65,minCibil:685,dr:0.60,docs:['Aadhaar','PAN','ITR 2 years','Bank statement 6M'],feat:['Collateral free','Quick disbursal','Online application']},
+   consumer:{minR:13.00,maxR:22.00,maxAmt:400000,minAmt:5000,minT:3,maxT:36,fee:'Up to 2%',prepay:'Nil',minInc:15000,minAge:21,maxAge:60,minCibil:685,dr:0.55,docs:['Aadhaar','PAN'],feat:['Zero cost EMI','5 min approval','2M+ stores']},
+   two_wheeler:{minR:14.99,maxR:22.00,maxAmt:500000,minAmt:10000,minT:12,maxT:48,fee:'Up to ₹3,000',prepay:'Nil after 12M',minInc:12000,minAge:18,maxAge:60,minCibil:685,dr:0.50,docs:['Aadhaar','PAN','Income proof'],feat:['Quick approval','Wide network','Low down payment']},
+   medical:{minR:12.00,maxR:18.00,maxAmt:400000,minAmt:20000,minT:3,maxT:36,fee:'Up to 2%',prepay:'Nil',minInc:15000,minAge:21,maxAge:60,minCibil:685,dr:0.55,docs:['Aadhaar','PAN','Hospital docs'],feat:['Instant approval','Cashless at hospitals','No collateral']},
+  },
+  {id:'tata',name:'Tata Capital',short:'TATA',type:'nbfc',subtype:'NBFC',color:'#002868',
+   personal:{minR:10.99,maxR:35.00,maxAmt:3500000,minAmt:75000,minT:12,maxT:72,fee:'Up to 2.75% + GST',prepay:'4.5% on outstanding',minInc:20000,minAge:22,maxAge:58,minCibil:700,dr:0.50,docs:['Aadhaar','PAN','3M salary slip','6M bank statement'],feat:['Quick approval','Minimal docs','Online apply']},
+   home:{minR:8.75,maxR:10.50,maxAmt:50000000,minAmt:500000,minT:60,maxT:360,fee:'0.5% + GST',prepay:'Nil floating',minInc:25000,minAge:18,maxAge:65,minCibil:700,dr:0.55,docs:['Aadhaar','PAN','Income proof','Property docs'],feat:['Wide network','Quick sanction','Balance transfer']},
+   business:{minR:12.00,maxR:28.00,maxAmt:7500000,minAmt:100000,minT:12,maxT:60,fee:'2-3% + GST',prepay:'4% on outstanding',minInc:150000,minAge:24,maxAge:65,minCibil:700,dr:0.55,docs:['Aadhaar','PAN','ITR 2 years','Business proof'],feat:['SME focused','Collateral free','Flexible tenure']},
+   two_wheeler:{minR:15.00,maxR:20.00,maxAmt:300000,minAmt:10000,minT:12,maxT:36,fee:'Up to ₹2,500',prepay:'Nil after 6M',minInc:10000,minAge:21,maxAge:58,minCibil:680,dr:0.50,docs:['Aadhaar','PAN','Income proof'],feat:['Quick approval','Low income eligible','Wide dealer network']},
+  },
+  {id:'hdb',name:'HDB Financial Services',short:'HDB',type:'nbfc',subtype:'NBFC',color:'#004c8f',
+   personal:{minR:11.00,maxR:36.00,maxAmt:2000000,minAmt:50000,minT:12,maxT:60,fee:'Up to 3% + GST',prepay:'4% on outstanding',minInc:15000,minAge:21,maxAge:60,minCibil:650,dr:0.55,docs:['Aadhaar','PAN','Salary slip','Bank statement'],feat:['HDFC group company','Lower CIBIL eligible','Quick disbursal']},
+   business:{minR:13.00,maxR:28.00,maxAmt:3000000,minAmt:50000,minT:12,maxT:48,fee:'2-3% + GST',prepay:'4% on outstanding',minInc:100000,minAge:21,maxAge:65,minCibil:650,dr:0.55,docs:['Aadhaar','PAN','ITR','Business proof'],feat:['Lower CIBIL ok','Quick approval','Flexible']},
+  },
+  {id:'l_t',name:'L&T Finance',short:'L&T',type:'nbfc',subtype:'NBFC',color:'#c62828',
+   personal:{minR:11.99,maxR:24.00,maxAmt:1500000,minAmt:50000,minT:12,maxT:60,fee:'2-3% + GST',prepay:'4% on outstanding',minInc:20000,minAge:23,maxAge:58,minCibil:700,dr:0.50,docs:['Aadhaar','PAN','Salary slip','Bank statement'],feat:['Quick processing','Competitive rates','Pan-India']},
+   two_wheeler:{minR:12.99,maxR:22.00,maxAmt:300000,minAmt:10000,minT:12,maxT:48,fee:'Up to ₹2,000',prepay:'Nil after 12M',minInc:10000,minAge:21,maxAge:58,minCibil:650,dr:0.50,docs:['Aadhaar','Income proof'],feat:['Wide dealer network','Low down payment','Quick approval']},
+  },
+  {id:'muthoot',name:'Muthoot Finance',short:'MUTHOOT',type:'nbfc',subtype:'NBFC',color:'#8B4513',
+   gold:{minR:12.00,maxR:27.00,maxAmt:5000000,minAmt:1500,minT:1,maxT:36,fee:'0.25-1%',prepay:'Nil',minInc:0,minAge:18,maxAge:70,minCibil:0,dr:0.90,docs:['Aadhaar','Gold jewellery'],feat:['No income proof','Instant disbursal','No CIBIL','Online apply']},
+  },
+  {id:'manappuram',name:'Manappuram Finance',short:'MANAPPUR',type:'nbfc',subtype:'NBFC',color:'#1a6b3c',
+   gold:{minR:12.00,maxR:29.00,maxAmt:1000000,minAmt:1000,minT:1,maxT:12,fee:'Nil',prepay:'Nil',minInc:0,minAge:18,maxAge:70,minCibil:0,dr:0.90,docs:['Aadhaar','Gold jewellery'],feat:['No income proof','Same day','Online gold loan','Doorstep service']},
+  },
+  {id:'piramal',name:'Piramal Finance',short:'PIRAMAL',type:'nbfc',subtype:'NBFC',color:'#4a148c',
+   personal:{minR:12.99,maxR:28.00,maxAmt:1000000,minAmt:30000,minT:6,maxT:60,fee:'Up to 3% + GST',prepay:'4% on outstanding',minInc:15000,minAge:21,maxAge:58,minCibil:650,dr:0.55,docs:['Aadhaar','PAN','Salary slip','Bank statement'],feat:['Lower CIBIL ok','Quick approval','Digital process']},
+   lap:{minR:10.50,maxR:18.00,maxAmt:20000000,minAmt:500000,minT:12,maxT:180,fee:'1-2% + GST',prepay:'2% on outstanding',minInc:25000,minAge:21,maxAge:65,minCibil:650,dr:0.60,docs:['Aadhaar','PAN','Property docs','Income proof'],feat:['High LTV','Quick sanction','Wide network']},
+  },
+  // ── SMALL FINANCE BANKS ──
+  {id:'bandhan',name:'Bandhan Bank',short:'BANDHAN',type:'small_finance_bank',subtype:'SFB',color:'#6b1a8f',
+   personal:{minR:12.50,maxR:22.00,maxAmt:1500000,minAmt:50000,minT:12,maxT:60,fee:'1-2% + GST',prepay:'2% on outstanding',minInc:12000,minAge:21,maxAge:60,minCibil:680,dr:0.50,docs:['Aadhaar','PAN','Salary slip','Bank statement'],feat:['Lower income eligible','Semi-urban coverage','Quick processing']},
+   microfinance:{minR:18.00,maxR:26.00,maxAmt:200000,minAmt:5000,minT:6,maxT:24,fee:'1%',prepay:'Nil',minInc:5000,minAge:18,maxAge:60,minCibil:0,dr:0.50,docs:['Aadhaar','Group guarantee'],feat:['No CIBIL required','Group lending','Rural focus','Weekly repayment']},
+  },
+  {id:'ujjivan',name:'Ujjivan Small Finance Bank',short:'UJJIVAN',type:'small_finance_bank',subtype:'SFB',color:'#1a6b8f',
+   personal:{minR:14.00,maxR:24.00,maxAmt:500000,minAmt:30000,minT:12,maxT:48,fee:'1-2% + GST',prepay:'Nil after 6M',minInc:10000,minAge:21,maxAge:58,minCibil:650,dr:0.50,docs:['Aadhaar','PAN','Income proof','Bank statement'],feat:['Lower income eligible','Quick processing','Rural focus']},
+   microfinance:{minR:20.00,maxR:26.00,maxAmt:150000,minAmt:5000,minT:6,maxT:24,fee:'1%',prepay:'Nil',minInc:3000,minAge:18,maxAge:58,minCibil:0,dr:0.50,docs:['Aadhaar'],feat:['No CIBIL','Group/individual','Financial inclusion']},
+  },
+  {id:'equitas',name:'Equitas Small Finance Bank',short:'EQUITAS',type:'small_finance_bank',subtype:'SFB',color:'#2e7d32',
+   personal:{minR:14.99,maxR:25.00,maxAmt:500000,minAmt:25000,minT:12,maxT:60,fee:'2% + GST',prepay:'Nil after 12M',minInc:10000,minAge:21,maxAge:58,minCibil:650,dr:0.50,docs:['Aadhaar','PAN','Income proof'],feat:['Lower income ok','Quick approval','South India strong']},
+   microfinance:{minR:19.00,maxR:25.00,maxAmt:100000,minAmt:5000,minT:6,maxT:24,fee:'1%',prepay:'Nil',minInc:2000,minAge:18,maxAge:58,minCibil:0,dr:0.50,docs:['Aadhaar'],feat:['No CIBIL','Rural focus','Group lending']},
+   two_wheeler:{minR:16.00,maxR:24.00,maxAmt:200000,minAmt:10000,minT:12,maxT:36,fee:'Up to ₹1,500',prepay:'Nil',minInc:8000,minAge:21,maxAge:55,minCibil:600,dr:0.50,docs:['Aadhaar','PAN','Income proof'],feat:['Low income eligible','Quick approval','Two wheeler focus']},
+  },
+  // ── MICROFINANCE ──
+  {id:'spandana',name:'Spandana Sphoorty',short:'SPANDANA',type:'microfinance',subtype:'MFI',color:'#bf360c',
+   microfinance:{minR:20.00,maxR:26.00,maxAmt:200000,minAmt:3000,minT:6,maxT:24,fee:'1%',prepay:'Nil',minInc:2000,minAge:18,maxAge:60,minCibil:0,dr:0.50,docs:['Aadhaar','Group guarantee'],feat:['Rural women focus','No CIBIL','Group guarantee','Weekly collections']},
+  },
+  {id:'arohan',name:'Arohan Financial Services',short:'AROHAN',type:'microfinance',subtype:'MFI',color:'#006064',
+   microfinance:{minR:22.00,maxR:26.00,maxAmt:100000,minAmt:5000,minT:6,maxT:24,fee:'1%',prepay:'Nil',minInc:1500,minAge:18,maxAge:60,minCibil:0,dr:0.50,docs:['Aadhaar','Group guarantee'],feat:['Northeast India focus','No CIBIL','Group lending','Financial inclusion']},
+  },
+];
+
+// ════════════════════════════════════════
+// FORM STATE
+// ════════════════════════════════════════
+var F = {age:'',cibil:'',dependents:'0',creditCards:'0',monthlyIncome:'',otherIncome:'0',bonuses:'0',existingEMI:'',livingExpenses:'0',loanAmount:'',tenure:36,loanType:'personal'};
+var currentStep=0,expandedBank=null,allResults=[];
+
+// ════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════
+function numOnly(el,key){el.value=el.value.replace(/[^0-9]/g,'');F[key]=el.value;clearErr(key);}
+function fmt(n){return Math.round(n).toLocaleString('en-IN');}
+function fmtL(n){return n>=10000000?(n/10000000).toFixed(1)+'Cr':n>=100000?(n/100000).toFixed(1)+'L':'₹'+fmt(n);}
+function calcEMI(p,r,n){var mr=r/12/100;if(mr===0)return p/n;return(p*mr*Math.pow(1+mr,n))/(Math.pow(1+mr,n)-1);}
+function showErr(k,m){var w=document.getElementById('wrap-'+k);if(w)w.classList.add('error');var e=document.getElementById('err-'+k);if(e){e.textContent='⚠ '+m;e.classList.remove('hidden');}}
+function clearErr(k){var w=document.getElementById('wrap-'+k);if(w)w.classList.remove('error');var e=document.getElementById('err-'+k);if(e)e.classList.add('hidden');}
+
+// ════════════════════════════════════════
+// STEP NAVIGATION
+// ════════════════════════════════════════
+function goStep(n){
+  if(n>currentStep&&!validateStep(currentStep))return;
+  for(var i=0;i<4;i++){
+    document.getElementById('step'+i).classList.toggle('hidden',i!==n);
+    var sc=document.getElementById('sc'+i),sl=document.getElementById('sl'+i);
+    if(sc)sc.className='step-circle'+(i<n?' done':i===n?' active':'');
+    if(sl)sl.className='step-label'+(i===n?' active':'');
+    if(i<3){var ln=document.getElementById('sline'+i);if(ln)ln.className='step-line'+(i<n?' done':'');}
+  }
+  currentStep=n;
+  if(n===1)buildSummary('summary1');
+  if(n===2)buildSummary('summary2');
+  window.scrollTo(0,0);
+}
+
+function validateStep(n){
+  var ok=true;
+  if(n===0){
+    if(!F.age){showErr('age','Age is required');ok=false;}
+    else if(parseInt(F.age)<18||parseInt(F.age)>75){showErr('age','Age must be 18–75');ok=false;}
+    if(!F.cibil){showErr('cibil','CIBIL score is required');ok=false;}
+    else if(parseInt(F.cibil)<300||parseInt(F.cibil)>900){showErr('cibil','CIBIL must be 300–900');ok=false;}
+  }
+  if(n===1){
+    if(!F.monthlyIncome){showErr('monthlyIncome','Monthly income is required');ok=false;}
+    else if(parseInt(F.monthlyIncome)<1000){showErr('monthlyIncome','Income seems too low');ok=false;}
+    if(F.existingEMI===''){showErr('existingEMI','Enter 0 if no existing EMIs');ok=false;}
+  }
+  if(n===2){
+    if(!F.loanAmount){showErr('loanAmount','Loan amount is required');ok=false;}
+    else if(parseInt(F.loanAmount)<1000){showErr('loanAmount','Min amount ₹1,000');ok=false;}
+  }
+  return ok;
+}
+
+// ════════════════════════════════════════
+// UI HELPERS
+// ════════════════════════════════════════
+function cibilHint(){
+  var v=parseInt(F.cibil),el=document.getElementById('cibil-hint');
+  if(!F.cibil){el.classList.add('hidden');return;}
+  el.classList.remove('hidden');
+  if(v>=800){el.style.cssText='background:#e8f5e9;color:#1b5e20';el.textContent='🟢 Excellent (800+) — Best rates from all banks';}
+  else if(v>=750){el.style.cssText='background:#e8f5e9;color:#2e7d32';el.textContent='🟢 Very Good (750+) — Good rates, easy approval';}
+  else if(v>=720){el.style.cssText='background:#fff8e1;color:#e65100';el.textContent='🟡 Good (720+) — Most banks will approve';}
+  else if(v>=700){el.style.cssText='background:#fff3e0;color:#bf360c';el.textContent='🟠 Fair (700+) — Some banks, higher rates';}
+  else if(v>=650){el.style.cssText='background:#ffebee;color:#b71c1c';el.textContent='🔴 Low (650+) — NBFC & SFB only';}
+  else{el.style.cssText='background:#ffebee;color:#b71c1c';el.textContent='🔴 Very Low (<650) — Microfinance options only';}
+}
+
+function buildSummary(id){
+  var el=document.getElementById(id);
+  var h='<span>👤 '+F.age+'y</span>';
+  if(F.cibil)h+='<span>📊 CIBIL <b>'+F.cibil+'</b></span>';
+  if(F.monthlyIncome)h+='<span>💰 ₹'+parseInt(F.monthlyIncome).toLocaleString('en-IN')+'/mo</span>';
+  h+='<span class="edit-link" onclick="goStep(0)">✏ Edit</span>';
+  el.innerHTML=h;
+}
+
+function updateIncBox(){
+  var mi=parseInt(F.monthlyIncome)||0;
+  var oi=parseInt(F.otherIncome)||0;
+  var bon=(parseInt(F.bonuses)||0)/12;
+  var emi=parseInt(F.existingEMI)||0;
+  if(!mi){document.getElementById('incBox').classList.add('hidden');return;}
+  var total=mi+oi+bon;
+  var avail=total*0.50-emi;
+  var r=12/12/100,n=60;
+  var cap=avail>0?avail*(Math.pow(1+r,n)-1)/(r*Math.pow(1+r,n)):0;
+  document.getElementById('incBox').classList.remove('hidden');
+  document.getElementById('inc-total').textContent='₹'+fmt(total);
+  document.getElementById('inc-avail').textContent='₹'+fmt(Math.max(avail,0));
+  document.getElementById('inc-cap').textContent=fmtL(Math.max(cap,0));
+}
+
+function selLT(type,btn){
+  F.loanType=type;
+  document.querySelectorAll('.lt-btn').forEach(function(b){b.classList.remove('selected');});
+  btn.classList.add('selected');
+  var r=document.getElementById('tenureRange');
+  if(type==='home'||type==='lap'){r.max=360;r.step=12;document.getElementById('tMax').textContent='30 yr';}
+  else if(type==='education'){r.max=180;r.step=12;document.getElementById('tMax').textContent='15 yr';}
+  else if(type==='microfinance'||type==='gold'||type==='consumer'||type==='medical'||type==='travel'){r.max=36;r.step=3;document.getElementById('tMax').textContent='36 mo';}
+  else if(type==='two_wheeler'){r.max=48;r.step=6;document.getElementById('tMax').textContent='48 mo';}
+  else{r.max=96;r.step=6;document.getElementById('tMax').textContent='96 mo';}
+  r.value=Math.min(r.value,r.max);
+  updateTenure(r.value);
+}
+
+function updateTenure(v){F.tenure=parseInt(v);document.getElementById('tenureLabel').textContent=v+' months ('+(v/12).toFixed(1)+' yrs)';updateEst();}
+
+function updateLakh(){
+  var v=parseInt(F.loanAmount),el=document.getElementById('lakh-hint');
+  if(!F.loanAmount||isNaN(v)){el.classList.add('hidden');return;}
+  el.classList.remove('hidden');
+  el.textContent='= '+fmtL(v);
+}
+
+function updateEst(){
+  var amt=parseInt(F.loanAmount),box=document.getElementById('estBox');
+  if(!amt||amt<1000){box.classList.add('hidden');return;}
+  box.classList.remove('hidden');
+  var emi=calcEMI(amt,11,F.tenure),total=emi*F.tenure;
+  document.getElementById('est-emi').textContent='₹'+fmt(emi);
+  document.getElementById('est-int').textContent='₹'+fmt(total-amt);
+  document.getElementById('est-tot').textContent='₹'+fmt(total);
+}
+
+// ════════════════════════════════════════
+// ELIGIBILITY CALCULATION
+// ════════════════════════════════════════
+function getRate(b,cibil){
+  var spread=b.maxR-b.minR;
+  if(cibil>=800)return b.minR;
+  if(cibil>=775)return b.minR+spread*0.10;
+  if(cibil>=750)return b.minR+spread*0.20;
+  if(cibil>=725)return b.minR+spread*0.35;
+  if(cibil>=700)return b.minR+spread*0.55;
+  if(cibil>=675)return b.minR+spread*0.75;
+  return b.maxR;
+}
+
+function calcResult(bank,loanType){
+  var L=bank[loanType];
+  if(!L)return null;
+  var u={age:parseInt(F.age),cibil:parseInt(F.cibil),income:parseInt(F.monthlyIncome)||0,oi:parseInt(F.otherIncome)||0,bon:(parseInt(F.bonuses)||0)/12,emi:parseInt(F.existingEMI)||0,cc:parseInt(F.creditCards)||0,le:parseInt(F.livingExpenses)||0,dep:parseInt(F.dependents)||0,amt:parseInt(F.loanAmount)||0,tenure:F.tenure};
+  var issues=[],warnings=[],score=100;
+  var totalInc=u.income+u.oi+u.bon;
+  // Age
+  if(u.age<L.minAge||u.age>L.maxAge){issues.push('Age must be '+L.minAge+'–'+L.maxAge+' yrs');score-=40;}
+  // Income
+  if(L.minInc>0&&totalInc<L.minInc){issues.push('Min income ₹'+fmt(L.minInc)+'/mo required');score-=35;}
+  // CIBIL
+  if(L.minCibil>0&&u.cibil<L.minCibil){issues.push('Min CIBIL '+L.minCibil+' required');score-=30;}
+  // Loan amount
+  var amt=u.amt;
+  if(amt>L.maxAmt){issues.push('Max loan '+fmtL(L.maxAmt));score-=20;amt=L.maxAmt;}
+  if(amt<L.minAmt){issues.push('Min loan ₹'+fmt(L.minAmt));score-=10;}
+  // Tenure
+  var tenure=u.tenure;
+  if(tenure>L.maxT){issues.push('Max tenure '+L.maxT+' months');score-=10;tenure=L.maxT;}
+  if(tenure<L.minT){issues.push('Min tenure '+L.minT+' months');score-=5;tenure=L.minT;}
+  // Rate & EMI
+  var rate=getRate(L,u.cibil);
+  var emi=calcEMI(amt,rate,tenure);
+  var maxEmi=totalInc*L.dr;
+  var totalEmi=u.emi+emi;
+  if(totalEmi>maxEmi){issues.push('Total EMI ₹'+fmt(totalEmi)+' exceeds '+Math.round(L.dr*100)+'% limit');score-=25;}
+  else if(totalEmi>maxEmi*0.85)warnings.push('EMI burden is high — conditional approval possible');
+  // CC
+  if(u.cc>3)warnings.push(u.cc+' active credit cards may impact assessment');
+  // Eligible amount
+  var availEmi=maxEmi-u.emi;
+  var r2=rate/12/100,n2=tenure;
+  var eligAmt=availEmi>0&&r2>0?availEmi*(Math.pow(1+r2,n2)-1)/(r2*Math.pow(1+r2,n2)):0;
+  eligAmt=Math.min(Math.max(eligAmt,0),L.maxAmt);
+  var total=emi*tenure;
+  var isElig=score>=60&&issues.filter(function(i){return i.includes('income')||i.includes('CIBIL')||i.includes('Age')||i.includes('Min loan');}).length===0;
+  return{eligible:isElig,score:Math.max(0,score),issues:issues,warnings:warnings,rate:parseFloat(rate.toFixed(2)),emi:Math.round(emi),eligAmt:Math.round(eligAmt),amt:amt,tenure:tenure,totalPayable:Math.round(total),totalInt:Math.round(total-amt),fee:L.fee,prepay:L.prepay,docs:L.docs,feat:L.feat};
+}
+
+function checkElig(){
+  if(!validateStep(2))return;
+  document.getElementById('loadingOv').classList.remove('hidden');
+  setTimeout(function(){
+    var results=[];
+    BANKS.forEach(function(bank){
+      var res=calcResult(bank,F.loanType);
+      if(res)results.push({bank:bank,result:res});
+    });
+    results.sort(function(a,b){
+      if(a.result.eligible&&!b.result.eligible)return -1;
+      if(!a.result.eligible&&b.result.eligible)return 1;
+      return a.result.rate-b.result.rate;
+    });
+    allResults=results;
+    document.getElementById('loadingOv').classList.add('hidden');
+    renderResults(results);
+    goStep(3);
+  },1200);
+}
+
+// ════════════════════════════════════════
+// RENDER RESULTS
+// ════════════════════════════════════════
+function renderResults(results){
+  var eligCount=results.filter(function(r){return r.result.eligible;}).length;
+  var banner=document.getElementById('resBanner');
+  banner.className='result-banner '+(eligCount>0?'ok':'none');
+  document.getElementById('bannerTitle').textContent=eligCount>0?'🎉 '+eligCount+' institution'+(eligCount>1?'s':'')+' will approve your loan!':'❌ Not eligible currently — see reasons below';
+  document.getElementById('bannerMeta').textContent=fmtL(parseInt(F.loanAmount))+' '+F.loanType+' loan · '+F.tenure+' months · ₹'+parseInt(F.monthlyIncome).toLocaleString('en-IN')+'/mo income · CIBIL '+F.cibil;
+  var container=document.getElementById('bankResults');
+  container.innerHTML='';
+  results.forEach(function(r){
+    var b=r.bank,res=r.result;
+    var subtypeColors={'Public':'#1a3c8f','Private':'#7b1fa2','NBFC':'#e65100','SFB':'#2e7d32','MFI':'#bf360c'};
+    var badgeColor=subtypeColors[b.subtype]||'#666';
+    var div=document.createElement('div');
+    div.className='bank-card'+(res.eligible?' eligible':'');
+    div.setAttribute('data-type',b.type);
+    div.setAttribute('data-elig',res.eligible?'true':'false');
+    if(res.eligible)div.style.setProperty('--bc',b.color);
+    if(res.eligible)div.style.borderColor=b.color;
+    var html='<div class="bank-header" onclick="toggleBank(\''+b.id+'\')">'
+      +'<div class="bank-logo" style="background:'+b.color+'">'+b.short+'</div>'
+      +'<div style="flex:1;min-width:0">'
+      +'<div class="bank-name">'+b.name+'</div>'
+      +'<span class="bank-badge" style="background:'+badgeColor+'">'+b.subtype+'</span>'
+      +(res.eligible
+        ?'<div class="bank-status ok">✓ Eligible · '+res.rate+'% p.a. · EMI ₹'+fmt(res.emi)+'/mo</div>'
+        :'<div class="bank-status no">✗ Not Eligible · '+res.issues.length+' issue'+(res.issues.length>1?'s':'')+'</div>')
+      +'</div>'
+      +'<div class="chevron" id="chev-'+b.id+'">▾</div></div>';
+    var body='<div class="bank-body hidden" id="body-'+b.id+'">';
+    if(res.eligible){
+      if(res.eligAmt<res.amt)body+='<div class="elig-amt">💡 Eligible for up to '+fmtL(res.eligAmt)+' (requested: '+fmtL(res.amt)+')</div>';
+      body+='<div class="detail-grid">'
+        +'<div class="detail-box"><div class="detail-val" style="color:'+b.color+'">'+res.rate+'%</div><div class="detail-label">Rate p.a.</div></div>'
+        +'<div class="detail-box"><div class="detail-val" style="color:'+b.color+'">₹'+fmt(res.emi)+'</div><div class="detail-label">EMI/month</div></div>'
+        +'<div class="detail-box"><div class="detail-val" style="color:#e74c3c">'+fmtL(res.totalInt)+'</div><div class="detail-label">Total Interest</div></div>'
+        +'<div class="detail-box"><div class="detail-val" style="color:#27ae60">'+fmtL(res.totalPayable)+'</div><div class="detail-label">Total Payable</div></div>'
+        +'</div>';
+      if(res.warnings.length)body+=res.warnings.map(function(w){return '<div class="warn-item">⚠️ '+w+'</div>';}).join('');
+      body+='<div class="fee-bar">📋 <b>Processing Fee:</b> '+res.fee+'<br>🔄 <b>Prepayment:</b> '+res.prepay+'</div>';
+      // EMI Breakdown bar
+      var pct=Math.min(res.totalInt/res.totalPayable*100,100);
+      body+='<div class="chart-title" style="margin-top:10px">Loan Breakdown</div>'
+        +'<div class="chart-bar-wrap">'
+        +'<div class="chart-label"><span>Principal: '+fmtL(res.amt)+'</span><span>'+Math.round(100-pct)+'%</span></div>'
+        +'<div class="chart-track"><div class="chart-fill-emi" style="width:'+(100-pct)+'%"></div></div></div>'
+        +'<div class="chart-bar-wrap">'
+        +'<div class="chart-label"><span>Interest: '+fmtL(res.totalInt)+'</span><span>'+Math.round(pct)+'%</span></div>'
+        +'<div class="chart-track"><div class="chart-fill-int" style="width:'+pct+'%"></div></div></div>';
+      body+='<div class="section-h">✨ Key Features</div>'+res.feat.map(function(f){return '<div class="feature-item">• '+f+'</div>';}).join('');
+      body+='<div class="section-h">📄 Documents Required</div><div class="tags">'+res.docs.map(function(d){return '<span class="tag">'+d+'</span>';}).join('')+'</div>';
+    } else {
+      body+='<div class="issues-title">Why not eligible:</div>'
+        +res.issues.map(function(i){return '<div class="issue-item"><span>•</span><span>'+i+'</span></div>';}).join('')
+        +'<div class="tip-box">💡 <b>Tip:</b> Try improving your CIBIL score, reducing existing EMIs, applying for a lower amount, or consider NBFCs/SFBs which have relaxed criteria.</div>';
+    }
+    body+='</div>';
+    div.innerHTML=html+body;
+    container.appendChild(div);
+  });
+  // EMI Comparison Chart
+  var eligibles=results.filter(function(r){return r.result.eligible;}).slice(0,6);
+  if(eligibles.length>0){
+    document.getElementById('chartCard').classList.remove('hidden');
+    var maxEmi=Math.max.apply(null,eligibles.map(function(r){return r.result.emi;}));
+    var chartHTML=eligibles.map(function(r){
+      var pct=Math.round(r.result.emi/maxEmi*100);
+      return '<div class="chart-bar-wrap">'
+        +'<div class="chart-label"><span style="color:'+r.bank.color+';font-weight:700">'+r.bank.short+'</span><span>₹'+fmt(r.result.emi)+'/mo @ '+r.result.rate+'%</span></div>'
+        +'<div class="chart-track"><div class="chart-fill-emi" style="width:'+pct+'%;background:'+r.bank.color+'"></div></div></div>';
+    }).join('');
+    document.getElementById('chartWrap').innerHTML=chartHTML;
+  }
+}
+
+function toggleBank(id){
+  var body=document.getElementById('body-'+id),chev=document.getElementById('chev-'+id);
+  if(expandedBank&&expandedBank!==id){
+    var ob=document.getElementById('body-'+expandedBank),oc=document.getElementById('chev-'+expandedBank);
+    if(ob)ob.classList.add('hidden');
+    if(oc){oc.textContent='▾';oc.classList.remove('open');}
+  }
+  var open=!body.classList.contains('hidden');
+  body.classList.toggle('hidden',open);
+  chev.textContent=open?'▾':'▴';
+  chev.classList.toggle('open',!open);
+  expandedBank=open?null:id;
+}
+
+function filterResults(type,btn){
+  document.querySelectorAll('.filter-tab').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  document.querySelectorAll('.bank-card').forEach(function(card){
+    var show=type==='all'||(type==='eligible'&&card.dataset.elig==='true')||card.dataset.type===type;
+    card.style.display=show?'block':'none';
+  });
+}
+
+// ════════════════════════════════════════
+// SHARE FUNCTIONS
+// ════════════════════════════════════════
+function buildShareText(){
+  var eligibles=allResults.filter(function(r){return r.result.eligible;});
+  var text='🏦 LoanSaathi — My Loan Eligibility Results\n\n';
+  text+='📋 Loan: ₹'+fmtL(parseInt(F.loanAmount))+' '+F.loanType+' loan\n';
+  text+='📅 Tenure: '+F.tenure+' months\n';
+  text+='💰 Income: ₹'+parseInt(F.monthlyIncome).toLocaleString('en-IN')+'/mo\n';
+  text+='📊 CIBIL: '+F.cibil+'\n\n';
+  if(eligibles.length>0){
+    text+='✅ Eligible at '+eligibles.length+' institution'+(eligibles.length>1?'s':'')+':\n';
+    eligibles.slice(0,5).forEach(function(r){
+      text+='• '+r.bank.name+' — '+r.result.rate+'% p.a., EMI ₹'+fmt(r.result.emi)+'/mo\n';
+    });
+  } else {
+    text+='❌ Not currently eligible. Need to improve CIBIL or reduce EMIs.\n';
+  }
+  text+='\nChecked via LoanSaathi App';
+  return text;
+}
+function shareWA(){window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(buildShareText()));}
+function shareIM(){window.open('sms:?body='+encodeURIComponent(buildShareText()));}
+function shareGmail(){window.open('mailto:?subject=My+Loan+Eligibility+Results&body='+encodeURIComponent(buildShareText()));}
+function shareCopy(){
+  var text=buildShareText();
+  if(navigator.clipboard){navigator.clipboard.writeText(text).then(function(){alert('✅ Copied to clipboard!');});}
+  else{var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);alert('✅ Copied!');}
+}
+
+// ════════════════════════════════════════
+// RESTART
+// ════════════════════════════════════════
+function restart(){
+  F={age:'',cibil:'',dependents:'0',creditCards:'0',monthlyIncome:'',otherIncome:'0',bonuses:'0',existingEMI:'',livingExpenses:'0',loanAmount:'',tenure:36,loanType:'personal'};
+  ['age','cibil','monthlyIncome','existingEMI','loanAmount'].forEach(function(k){var el=document.getElementById('f-'+k);if(el)el.value='';clearErr(k);});
+  ['f-dependents','f-creditCards','f-otherIncome','f-bonuses','f-livingExpenses'].forEach(function(id){var el=document.getElementById(id);if(el)el.value='0';});
+  document.getElementById('cibil-hint').classList.add('hidden');
+  document.getElementById('lakh-hint').classList.add('hidden');
+  document.getElementById('estBox').classList.add('hidden');
+  document.getElementById('incBox').classList.add('hidden');
+  document.getElementById('chartCard').classList.add('hidden');
+  var tr=document.getElementById('tenureRange');tr.max=84;tr.step=6;tr.value=36;
+  document.getElementById('tMin').textContent='6 mo';document.getElementById('tMax').textContent='84 mo';
+  document.getElementById('tenureLabel').textContent='36 months (3.0 yrs)';
+  document.querySelectorAll('.lt-btn').forEach(function(b){b.classList.remove('selected');});
+  document.querySelectorAll('.lt-btn')[0].classList.add('selected');
+  expandedBank=null;allResults=[];
+  goStep(0);
+}
+
+// Init default values
+['f-dependents','f-creditCards','f-otherIncome','f-bonuses','f-livingExpenses'].forEach(function(id){var el=document.getElementById(id);if(el)el.value='0';});
+</script>
+</body>
+</html>
